@@ -1,0 +1,305 @@
+/* Custom properties (CSS variables) defined on :root so they are available
+   globally throughout the stylesheet via var(--name). */
+:root {
+  --navy:   #5c3317; /* dark brown — used for strong elements, bars, footer */
+  --teal:   #8b5a2b; /* medium brown — used for headings and accent borders  */
+  --light:  #fdf6ee; /* warm cream — alternating section background           */
+  --text:   #2d2d2d; /* near-black — default body text                        */
+}
+
+/* Scaling root font-size scales all rem-based measurements proportionally. */
+@media (min-width: 992px) {
+  html { font-size: 18px; } /* up from browser default 16px */
+}
+
+/* On very wide or high-res screens the default 18px reads too small relative
+   to the large viewport — a second bump keeps text comfortably legible. */
+@media (min-width: 1400px) {
+  html { font-size: 20px; }
+}
+
+/* ── BASE ── */
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--text);
+  background: #fff;
+}
+
+/* ── HERO ── */
+.hero {
+  /* relative positioning creates the stacking context so the absolutely
+     positioned overlay and z-index-raised text children layer correctly: */
+  position: relative;
+  min-height: 62vh;         /* vh = viewport height units; 62vh = 62% of screen height */
+  background: url('Family against resume background.png') center top / cover no-repeat;
+  /* Shorthand: url / position / size repeat-mode.
+     'cover' scales the image (maintaining aspect ratio) until it fills the
+     entire container; any overflow is clipped. 'center top' anchors the
+     visible crop to the horizontal centre and the top edge of the image,
+     so the abstract background above the figures is shown first. */
+  display: flex;
+  flex-direction: column;   /* stack children vertically (name above, gap, subtitle) */
+  justify-content: flex-start; /* push children to the top of the flex container     */
+  align-items: center;      /* centre children horizontally                          */
+}
+
+/* On tablets and above, make the hero taller so more of the image is visible
+   and shift the background crop down by 15% to show the figures lower in the
+   frame, leaving clear space above them for the name text. */
+@media (min-width: 768px) {
+  .hero {
+    min-height: 80vh;
+    background-position: center 15%; /* 15% from top — reveals more of the upper
+                                        (abstract/tech) portion of the image      */
+  }
+}
+
+.hero-overlay {
+  /* inset: 0 is shorthand for top:0; right:0; bottom:0; left:0 — stretches
+     the overlay div to cover the entire hero regardless of its size. */
+  position: absolute;
+  inset: 0;
+  /* linear-gradient fades from an opaque dark brown at the very top (where
+     the text sits) to fully transparent by 35%, leaving the family image
+     unobscured beneath. rgba() fourth value is opacity (0 = clear, 1 = solid). */
+  background: linear-gradient(
+    to bottom,
+    rgba(92, 51, 23, 0.88) 0%,   /* stronger tint behind the heading */
+    rgba(92, 51, 23, 0.62) 38%,  /* keeps the photo visible but less dominant */
+    rgba(253, 246, 238, 0.24) 100% /* soft warm wash over the lower portion */  );
+}
+
+.hero-top {
+  /* z-index: 1 lifts this element above the overlay (which has no z-index,
+     so it sits at z-index 0 in the stacking context). Without this the
+     overlay would paint over the text. */
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  color: #fff;
+  padding: 1.6rem 1rem 1rem;
+  width: 100%;
+}
+
+.hero-name {
+  /* clamp(min, preferred, max) — the font scales fluidly with the viewport
+     width (5vw) but is clamped between 2rem and 3.4rem so it never becomes
+     too small on phones or excessively large on wide monitors. */
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: 0.15em; /* em is relative to the element's own font size;
+                              0.15em adds subtle spacing between characters   */
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+  /* text-shadow: offset-x offset-y blur-radius colour.
+     A soft dark shadow increases legibility against the photo background. */
+  text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+
+.hero-title {
+  font-size: clamp(0.95rem, 2.2vw, 1.15rem); /* fluid scaling, same principle as hero-name */
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  margin-bottom: 0;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.45); /* lighter shadow than the name */
+}
+
+/* ── CONTACT BAR ── */
+.contact-bar {
+  background-color: var(--navy);
+  color: #f0ddc8; /* warm off-white — softer than pure white on a dark background */
+  padding: 0.9rem 0;
+  font-size: 0.88rem;
+}
+
+.contact-bar a {
+  color: #f5c99a; /* light amber — distinguishes links from plain text in the bar */
+  text-decoration: none;
+}
+
+.contact-bar a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.contact-item {
+  /* inline-flex keeps each icon+text pair on one line and vertically centred,
+     while still allowing multiple items to flow across the bar like inline text. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;       /* space between the Font Awesome icon and the label text */
+  margin: 0.25rem 0.8rem;
+  white-space: nowrap; /* prevents an icon and its label from wrapping onto separate lines */
+}
+
+/* ── SECTIONS ── */
+.cv-section {
+  padding: 2.8rem 0; /* vertical breathing room; 0 on sides lets Bootstrap's
+                        .container handle horizontal padding                    */
+}
+
+/* Compound selector — only applies the shaded background when the element
+   has BOTH classes (cv-section AND shaded), creating alternating bands. */
+.cv-section.shaded {
+  background-color: var(--light);
+}
+
+.section-heading {
+  /* flex layout aligns the small PNG icon and the heading text on the same
+     baseline without needing manual vertical-align hacks. */
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  /* font-variant: small-caps renders lowercase letters as smaller capitals,
+     giving the headings a classic typographic feel that matches the CV source. */
+  font-variant: small-caps;
+  color: var(--teal);
+  border-bottom: 2px solid var(--teal); /* thin rule under the heading acts as a section divider */
+  padding-bottom: 0.4rem;
+  margin-bottom: 1.6rem;
+}
+
+.section-icon {
+  height: 38px;
+  width: auto;      /* auto width preserves the image's original aspect ratio */
+  /* flex-shrink: 0 prevents the icon from being squashed when the heading
+     text is long and the flex container runs short of space. */
+  flex-shrink: 0;
+}
+
+/* ── ABOUT ── */
+.summary-text {
+  font-size: 0.96rem;
+  line-height: 1.8; /* unitless value — 1.8× the font size; generous leading
+                       improves readability of longer paragraph blocks         */
+  color: #444;
+  margin-bottom: 1rem;
+}
+
+/* ── COMPETENCIES ── */
+.competency-item {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  margin-bottom: 0.7rem;
+}
+
+.comp-label {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* ── EXPERIENCE ── */
+.employer-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 0.2rem;
+}
+
+.role-block {
+  /* A coloured left border acts as a visual timeline connector between roles
+     and draws the eye down the career history. */
+  border-left: 3px solid var(--teal);
+  padding-left: 1rem; /* indents content away from the border so text doesn't
+                         sit flush against it                                   */
+  margin-bottom: 1.8rem;
+}
+
+.role-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.1rem;
+}
+
+.role-dates {
+  font-style: italic;
+  color: #666; /* mid-grey — secondary information, visually subordinate to the title */
+  font-size: 0.9rem;
+}
+
+.role-tagline {
+  font-style: italic;
+  color: #666;
+  font-size: 0.89rem;
+  margin-bottom: 0.6rem;
+}
+
+.role-bullets {
+  font-size: 0.9rem;
+  line-height: 1.75;
+  padding-left: 1.25rem; /* indents bullets relative to the role-block's left border,
+                            creating a clear two-level hierarchy                       */
+  margin-bottom: 0;
+}
+
+.role-bullets li {
+  margin-bottom: 0.4rem;
+}
+
+.sub-heading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--teal);
+  margin: 2rem 0 0.8rem; /* shorthand: top right/left bottom; extra top margin
+                             separates this from the preceding role block       */
+  font-variant: small-caps;
+}
+
+/* ── EDUCATION ── */
+.edu-block {
+  margin-bottom: 1.1rem;
+}
+
+.edu-degree {
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.05rem; /* tight gap — degree and institution read as a single unit */
+}
+
+.edu-institution {
+  font-size: 0.88rem;
+  color: #555;
+  margin-bottom: 0.05rem;
+}
+
+.edu-award {
+  font-size: 0.86rem;
+  font-style: italic;
+  color: var(--teal); /* accent colour distinguishes award lines from plain institution text */
+}
+
+/* ── CERTS & INTERESTS ── */
+.plain-list {
+  font-size: 0.92rem;
+  line-height: 1.8;
+  padding-left: 1.25rem; /* aligns bullet markers with body text indentation elsewhere */
+}
+
+.plain-list li {
+  margin-bottom: 0.3rem;
+}
+
+/* ── FOOTER ── */
+footer {
+  background-color: var(--navy);
+  color: #f0ddc8;
+  font-size: 0.85rem;
+  padding: 1.6rem 0;
+  text-align: center;
+}
+
+footer a {
+  color: #f5c99a;
+  text-decoration: none;
+}
+
+footer a:hover {
+  color: #fff;
+}
